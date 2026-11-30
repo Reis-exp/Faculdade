@@ -1,0 +1,61 @@
+pseudocódigo da fila para organização
+
+Inicio
+
+Criar fila_de_pacientes = Fila_vazia
+
+#agora vamos pedir os dados dos pacientes
+
+Escrever("Bem-vindo ao Sistema de organização da clinica vida+")
+Escrever("Por favor, informe os dados dos 3 primeiros pacientes")
+
+#aqui vamos usar o laço for para criar a quantidade determinada de pacientes
+
+PARA i de 1 até 3 faça
+
+	Escrever("Cadastro de paciente", i)
+	Escrever("Digite o nome do paciente:")
+	Ler nome
+
+	Escrever("Digite o CPF do paciente:")
+	Ler cpf
+
+	Criar paciente = (nome,cpf)
+
+	Enfileirar paciente Na fila_de_pacientes
+
+Fim PARA
+
+Escrever("Pacientes cadastrados com sucesso!!")
+Escrever("A fila de atendimento foi formada")
+
+#aqui vamos mostrar o primeiro paciente da lista para ser atendido
+
+Escrever("Chamando o próximo paciente para atendimento")
+ 
+#aqui vamos usar o if else para mostrar uma mensagem especifica para o paciente atendido, se não tiver mais pacientes, vai mostrar outra mensagem.
+
+paciente_atendido = Desenfileirar fila 
+
+SE paciente Atendido ≠ 0 ENTÃO
+	Escrever("Paciente atendido")
+	Escrever("Nome", paciente_atendido_nome)
+	Escrever("CPF", paciente_atendido_cpf)
+
+SENÃO
+
+Escrever("Não há paciente para ser atendidos")
+FIM SE
+
+#agora que mostramos o primeiro paciente, vamos mostrar os restantes
+
+Escrever("Pacientes que ainda aguardam atendimento")
+
+SE fila_de_pacientes está vazia ENTÃO
+	Escrever("No momento não há pacientes aguardando")
+SENÃO 
+	PARA CADA paciente EM fila_de_atendimento FAÇA
+	    Escrever("Nome:[paciente.nome] - CPF: [paciente.cpf]")
+	FIM PARA
+FIM SE
+Escrever("Fim do sistema de Organização.")
