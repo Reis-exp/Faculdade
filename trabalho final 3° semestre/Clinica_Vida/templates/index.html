@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema Clínica Vida+ | Gestão de Pacientes</title>
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='hospital.svg') }}">
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    
+    <style>
+        
+        body {
+            background-color: #f4f7f6;
+        }
+        .navbar-brand {
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+        .card-stat {
+            border: none;
+            border-left: 4px solid #0d6efd;
+            transition: transform 0.2s;
+        }
+        .card-stat:hover {
+            transform: translateY(-3px);
+        }
+        .card-stat.success { border-left-color: #198754; }
+        .card-stat.info { border-left-color: #0dcaf0; }
+        .card-stat.warning { border-left-color: #ffc107; }
+    </style>
+</head>
+<body>
+    
+
+    <!-- Barra de Navegação -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm mb-4">
+        <div class="container">
+            <a class="navbar-brand" href="{{ url_for('inicio') }}">
+                <i class="bi bi-heart-pulse-fill me-2"></i>Clínica Vida+
+            </a>
+            <span class="navbar-text text-white-50">
+                Sistema de Gestão e Atendimento
+            </span>
+            <a class="navbar-text text-white-50 text-decoration-none" href="{{ url_for('pagina_relatorios') }}">
+                Relatórios
+            </a>
+        </div>
+        {% with mensagens = get_flashed_messages(with_categories=true) %}
+    {% if mensagens %}
+        {% for categoria, mensagem in mensagens %}
+            <div class="alert alert-{{ categoria }} alert-dismissible fade show" role="alert">
+                {{ mensagem }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+{% endwith %}
+    </nav>
+
+    <div class="container">
+        <!-- Seção 1: Estatísticas da Clínica (Passo 2) -->
+        <div class="row g-3 mb-4" id="secao-estatisticas">
+            <div class="col-md-3 col-sm-6">
+                <div class="card card-stat shadow-sm h-100">
+                    <div class="card-body">
+                        <h6 class="text-muted text-uppercase small">Total de Pacientes</h6>
+                        <h3 class="mb-0 fw-bold" id="stat-total">{{ pacientes|length }}</h3>    
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="card card-stat success shadow-sm h-100">
+                    <div class="card-body">
+                        <h6 class="text-muted text-uppercase small">Idade Média</h6>
+                        <h3 class="mb-0 fw-bold" id="stat-media">{{idade_media | round(1)}} anos </h3>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="card card-stat info shadow-sm h-100">
+                    <div class="card-body">
+                        <h6 class="text-muted text-uppercase small">Paciente Mais Novo</h6>
+                        <p class="mb-0 fw-bold text-truncate" id="stat-mais-novo">{{ mais_novo["nome"] if mais_novo else "-" }}</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="card card-stat warning shadow-sm h-100">
+                    <div class="card-body">
+                        <h6 class="text-muted text-uppercase small">Paciente Mais Velho</h6>
+                        <p class="mb-0 fw-bold text-truncate" id="stat-mais-velho">{{ mais_velho["nome"] if mais_velho else "-" }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <!-- Seção 2: Formulário de Cadastro de Paciente -->
+            <div class="col-lg-4">
+                <div class="card shadow-sm border-0">
+                    <div class="card-header bg-white py-3">
+                        <h5 class="card-title mb-0 text-primary">
+                            <i class="bi bi-person-plus-fill me-2"></i>Cadastrar Paciente
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="form-cadastro" action="/cadastro" method="POST">
+                            <div class="mb-3">
+                                <label for="nome" class="form-label">Nome Completo</label>
+                                <input type="text" class="form-control" id="nome" name="nome" placeholder="Ex: João Silva" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="idade" class="form-label">Idade</label>
+                                <input type="number" class="form-control" id="idade" name="idade" min="0" max="130" placeholder="Ex: 45" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="telefone" class="form-label">Telefone</label>
+                                <input type="tel" class="form-control" id="telefone" name="telefone" placeholder="(11) 99999-9999" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="atendimento" class="form-label">Tipo de atendimento</label>
+                                <select class="form-select" id="atendimento" name="atendimento" required>
+                                    <option value="" selected disabled>Selecione o atendimento</option>
+                                    <option value="Emergência">Emergência</option>
+                                    <option value="Consulta Agendada">Consulta Agendada</option>
+                                    <option value="Exame">Exame</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label for="medico" class="form-label">Médico responsável</label>
+                                <select class="form-select" id="medico" name="medico" required disabled>
+                                    <option value="">Selecione primeiro o atendimento</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label for="data" class="form-label">Data do Atendimento</label>
+                                <input type="date" class="form-control" id="data" name="data" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="horario" class="form-label">Horário</label>
+                                <select class="form-select" id="horario" name="horario" required disabled>
+                                    <option value="">Selecione primeiro o médico</option>
+                                </select>
+                            </div>
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-check-circle me-1"></i>Salvar Cadastro
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Seção 3: Busca e Listagem de Pacientes -->
+            <div class="col-lg-8">
+                <div class="card shadow-sm border-0">
+                    <div class="card-header bg-white py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <h5 class="card-title mb-0 text-primary">
+                            <i class="bi bi-people-fill me-2"></i>Pacientes Cadastrados
+                        </h5>
+                        <!-- Campo de Busca -->
+                    <div class="input-group" style="max-width: 300px;">
+                        <form action="/buscar" method="POST" class="input-group" style="max-width: 300px;">
+                            <input type="text" class="form-control form-control-sm" id="input-busca" placeholder="Buscar paciente por nome..." name="nome">
+                            <button class="btn btn-outline-primary btn-sm" type="submit" id="btn-buscar">
+                                <i class="bi bi-search"></i>
+                            </button>
+                        </form>
+                    </div>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th scope="col" class="ps-3">ID</th>
+                                        <th scope="col">Nome</th>
+                                        <th scope="col">Idade</th>
+                                        <th scope="col">Telefone</th>
+                                        <th scope="col">Atendimento</th>
+                                        <th scope="col">Medico</th>
+                                        <th scope="col">Data</th>
+                                        <th scope="col">Horario</th>
+                                        <th scope="col" class="text-end pe-3">Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tabela-pacientes">
+
+                                    {% for paciente in pacientes_exibidos %}
+
+                                    <tr>
+                                        <td class="ps-3">{{ paciente.id }}</td>
+                                        <td class="fw-medium">{{ paciente.nome }}</td>
+                                        <td>{{ paciente.idade }} anos</td>
+                                        <td>{{ paciente.telefone }}</td>
+                                        <td>{{ paciente.atendimento }}</td>
+                                        <td>{{ paciente.medico }}</td>
+                                        <td>{{ paciente.data }}</td>
+                                        <td>{{ paciente.horario }}</td>
+
+                                        <td class="text-end pe-3">
+                                        <div class="d-flex justify-content-end align-items-center gap-2">
+
+                                            <form action ="/excluir/{{paciente.id }}" method = "POST">
+                                            <button class="btn btn-sm btn-outline-danger" title="Remover">
+                                                <i class="bi bi-trash" ></i>
+                                            </button>
+                                            </form>
+                                            <a href="{{url_for('editar', id=paciente.id)}}">
+                                            <button class="btn btn-sm btn-outline-primary" title="Editar"> 
+                                                <i class="bi bi-pencil-square" > </i>
+                                            </button>
+                                            </a>
+                                        </div>
+                                        </td>
+                                    </tr>
+
+                                    {% else %}
+
+                                        <tr>
+                                            <td colspan="9" class="text-center py-4 text-muted">
+
+                                                {% if busca_realizada %}
+                                                    Nenhum paciente encontrado para essa pesquisa.
+                                                {% else %}
+                                                    Nenhum paciente cadastrado.
+                                                {% endif %}
+
+                                            </td>
+                                        </tr>
+
+                                        {% endfor %}
+
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    const atendimento = document.getElementById("atendimento");
+    const medico = document.getElementById("medico");
+    const horario = document.getElementById("horario");
+
+    const medicos = {
+        "Emergência": ["Dr. Carlos", "Dra. Helena", "Dra. Mariana"],
+        "Consulta Agendada": ["Dr. Marcos", "Dr. Lucas"],
+        "Exame": ["Dra. Sofia"]
+    };
+    async function carregarHorarios() {
+
+    const medicoSelecionado = medico.value;
+    const dataSelecionada = document.getElementById("data").value;
+
+    horario.innerHTML = '<option value="">Selecione um horário</option>';
+    horario.disabled = true;
+
+    if (!medicoSelecionado || !dataSelecionada) {
+        return;
+    }
+
+    const resposta = await fetch(
+        `/horarios_disponiveis?medico=${encodeURIComponent(medicoSelecionado)}&data=${dataSelecionada}`
+    );
+
+    const horariosDisponiveis = await resposta.json();
+
+    horariosDisponiveis.forEach(function(hora) {
+
+        const opcao = document.createElement("option");
+
+        opcao.value = hora;
+        opcao.textContent = hora;
+
+        horario.appendChild(opcao);
+
+    });
+    horario.disabled = false;
+    }
+
+    medico.addEventListener("change", carregarHorarios);
+
+    document.getElementById("data").addEventListener("change", carregarHorarios);
+
+
+atendimento.addEventListener("change", function() {
+
+    const tipoSelecionado = atendimento.value;
+
+    // Limpar horários anteriores
+    horario.innerHTML = '<option value="">Selecione primeiro o médico</option>';
+    horario.disabled = true;
+
+    // Limpar médicos anteriores
+    medico.innerHTML = '<option value="">Selecione um médico</option>';
+
+    medicos[tipoSelecionado].forEach(function(nomeMedico) {
+
+        const opcao = document.createElement("option");
+
+        opcao.value = nomeMedico;
+        opcao.textContent = nomeMedico;
+
+        medico.appendChild(opcao);
+
+    });
+
+    medico.disabled = false;
+
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,303 @@
+pacientes = []
+pacientes_pendentes = []
+proximo_id = 1
+medicos = {
+    "Emergência": ["Dr. Carlos", "Dra. Helena", "Dra. Mariana"],
+    "Consulta Agendada": ["Dr. Marcos","Dr. Lucas"],
+    "Exame": ["Dra. Sofia"]
+}
+# Agenda por médico: horários permitidos (formato HH:MM)
+# Para cada médico, liste os horários disponíveis. Ajuste conforme necessário.
+agenda_medicos = {
+    "Dr. Carlos": ["09:00", "09:30", "10:00", "10:30", "11:00", "11:30", "14:00", "14:30", "15:00", "15:30","16:00","16:30","17:00"],
+    "Dra. Helena": ["09:00", "09:30", "10:00", "10:30", "11:00", "11:30","17:00", "17:30", "18:00", "18:30","19:00","19:30","20:00"],
+    "Dr. Marcos": ["08:00", "08:30", "09:00", "09:30", "10:00","10:30","11:30", "14:00", "14:30", "15:00"],
+    "Dra. Sofia": ["08:00", "08:30", "09:00", "09:30", "10:00","10:30","11:30", "14:00", "14:30", "15:00"],
+    "Dra. Mariana": ["09:00", "09:30", "10:00", "10:30", "11:00", "11:30","17:00", "17:30", "18:00", "18:30","19:00","19:30","20:00"],
+    "Dr. Lucas": ["08:00", "08:30", "09:00", "09:30", "10:00","10:30","11:30", "14:00", "14:30", "15:00"]
+
+}
+
+# aqui estamos criando a função para adicionar os pacientes 
+def add_paciente():
+
+    global proximo_id
+
+    print("\n ----Cadastro de paciente---- \n")
+
+    while True:
+        nome = input("Digite o nome do paciente:\n").strip()
+        if nome:
+            break
+        print("O nome não pode ser vazio! Tente novamente.\n")
+    
+    while True:
+        try:
+            idade = int(input("Digite a idade do paciente:\n"))
+            if idade >= 0:
+                break
+            print("A idade deve ser um número não negativo! Tente novamente.\n")
+        except ValueError:
+            print("Digite uma idade válida! Tente novamente.\n")
+
+    while True:
+        sexo = input("Digite o sexo do paciente (M/F)\n").upper().strip()
+        if sexo in ["M", "F"]:
+            break
+        print("Sexo inválido! Digite 'M' para Masculino ou 'F' para Feminino.\n")
+
+    while True:
+        motivo_consulta = input("Digite o motivo da consulta:\n").strip().casefold()
+
+        if motivo_consulta in ["emergencia", "emergência"]:
+            motivo_consulta = "Emergência"
+            print("Médicos disponíveis para a Emergência:")
+
+            for i, medico in enumerate(medicos["Emergência"], start=1):
+                print(i, "-", medico)
+
+            while True:
+                try:
+                    escolha = int(input("Escolha o médico pelo número:\n"))
+
+                    if 1 <= escolha <= len(medicos["Emergência"]):
+                        medico = medicos["Emergência"][escolha - 1]
+                        print(f"Você será atendida pelo(a) {medico}")
+                        break
+
+                    print("Opção inválida! Escolha um médico da lista.")
+
+                except ValueError:
+                    print("Digite apenas o número correspondente ao médico.")
+
+            break
+
+        elif motivo_consulta == "consulta agendada":
+            motivo_consulta = "Consulta Agendada"
+            print("Médicos disponíveis para Consulta Agendada:")
+
+            for i, medico in enumerate(medicos["Consulta Agendada"], start=1):
+                print(i, "-", medico)
+
+            while True:
+                try:
+                    escolha = int(input("Escolha o médico pelo número:\n"))
+
+                    if 1 <= escolha <= len(medicos["Consulta Agendada"]):
+                        medico = medicos["Consulta Agendada"][escolha - 1]
+                        print(f"Você será atendida pelo(a) {medico}")
+                        break
+
+                    print("Opção inválida! Escolha um médico da lista.")
+
+                except ValueError:
+                    print("Digite apenas o número correspondente ao médico.")
+
+            break
+
+        elif motivo_consulta == "exame":
+            motivo_consulta = "Exame"
+            print("Médicos disponíveis para Exame:")
+
+            for i, medico in enumerate(medicos["Exame"], start=1):
+                print(i, "-", medico)
+
+            while True:
+                try:
+                    escolha = int(input("Escolha o médico pelo número:\n"))
+
+                    if 1 <= escolha <= len(medicos["Exame"]):
+                        medico = medicos["Exame"][escolha - 1]
+                        print(f"Você será atendida pelo(a) {medico}")
+                        break
+
+                    print("Opção inválida! Escolha um médico da lista.")
+
+                except ValueError:
+                    print("Digite apenas o número correspondente ao médico.")
+
+            break
+
+        print("Digite uma opção válida! Emergência, Consulta Agendada ou Exame.\n")
+        
+    while True:
+        documentos = input("Os documentos estão corretos? (S/N):\n").strip().upper()
+        if documentos in ["S", "N"]:
+            break
+        print("Opção inválida! Digite 'S' ou 'N'.")
+    
+    while True:
+        pagamento = input("O pagamento estão em dia? (S/N): \n").strip().upper()
+        if pagamento in ["S", "N"]:
+            break
+        print("Opção inválida! Digite 'S' ou 'N'.")
+        
+    while True:  # PARA EVITAR QUE SEJA DIGITADO QUALQUER COISA E DÊ ERRO NO CADASTRO
+        contato = input("Digite o celular do paciente (11 dígitos): ").strip()
+
+        if contato.isdigit() and len(contato) == 11:
+            break
+        else:
+            print("Telefone inválido! Digite apenas números e com 11 dígitos.\n")
+
+          #após colocar os dados, vamos usar um dicionario com o nome de paciente para armazenar as informações digitadas
+
+    paciente = {
+        "id": proximo_id,
+        "nome": nome,
+        "idade": idade,
+        "sexo": sexo,
+        "motivo": motivo_consulta,
+        "documentos": documentos,
+        "pagamento": pagamento,
+        "contato":contato, 
+        "horario": None,  # Inicialmente sem horário definido
+        "medico": medico
+
+    }
+    
+    if documentos == "S" and pagamento == "S":
+        print("\n O paciente está apto para ser atendido!")
+
+    else:
+        print("\n O paciente não está apto para ser atendido!")
+        print("\n Regularize a sua pendencia!")
+        pacientes_pendentes.append(paciente)
+        print(pacientes_pendentes)
+        proximo_id +=1
+        return
+    
+    # Validação de horário com base na agenda do médico
+    print("Médico selecionado:", repr(medico))
+    print("Médicos cadastrados na agenda:", list(agenda_medicos.keys()))
+    allowed_times = agenda_medicos.get(medico, [])
+    # horários já reservados para este médico
+    booked = [p["horario"] for p in pacientes if p.get("medico") == medico and p.get("horario")]
+    available = [t for t in allowed_times if t not in booked]
+
+    if not available:
+        print(f"\nNão há horários disponíveis para {medico}. Cadastro cancelado.\n")
+        return
+
+    print(f"\nHorários disponíveis para {medico}:")
+    for t in available:
+        print("-", t)
+
+    while True:
+        horario = input("Escolha um horário entre os listados (HH:MM):\n")
+        if horario in available:
+            break
+        print("Horário inválido ou já reservado. Escolha novamente.\n")
+
+    paciente["horario"] = horario
+
+
+    pacientes.append(paciente)
+    proximo_id += 1
+
+    print("\nPaciente cadastrado com sucesso!!\n")
+
+
+
+#agora vamos criar a função para verificar se o paciente está apto
+
+def verificar_paciente(paciente):
+    print("\n Verificando paciente \n")
+    print(f"Paciente:{paciente['nome']}")
+
+    condicoes = {
+        "documentos": paciente["documentos"] == "S",
+        "pagamento": paciente["pagamento"] == "S",
+        "Telefone": paciente["contato"].isdigit() and len(paciente["contato"]) == 11
+    }
+    for item, status in condicoes.items():
+        print(f"{item}: {'OK' if status else 'PENDENTE'}")
+    if all(condicoes.values()):
+        print("\n >>> O paciente está APTO para ser atendido!\n")
+    else:
+        print("\n >>> O paciente precisa regularizar as suas pendências antes do atendimento!<<<\n")    
+
+#Essa função será responsavel por buscar o paciente dentro do dicionario criado e exibir na tela para o usuario.
+def buscar_paciente():
+    print("\n ---- Buscar Paciente ---- \n")
+    nome_busca = input("Digite o nome do paciente:")
+    encontrados = [p for p in pacientes + pacientes_pendentes if nome_busca.lower() in p["nome"].lower()]
+   
+    if len(encontrados) == 0:
+        print("\nNenhum paciente encontrado! Tente novamente.<<<")
+    else:
+        for p in encontrados:
+            print(f">>>\nID: {p['id']} | Nome: {p['nome']} | Sexo: {p['sexo']}")
+            verificar_paciente(p)
+
+
+#Essa função vai ser responsavel por listar todos os pacientes cadastrados sequência.
+def listar_paciente():
+    print("\n---- Lista de pacientes ----\n")
+    if len(pacientes + pacientes_pendentes)== 0:
+        print("\nErro! Tente novamente!<<<")
+        return
+    for p in pacientes:
+        print(f"\n ID: {p['id']} | Nome: {p['nome']} | Sexo: {p['sexo']} | Contato: {p['contato']} | Situação: APTO")
+        print()
+    for p in pacientes_pendentes:  
+        print(f"\n ID: {p['id']} | Nome: {p['nome']} | Sexo: {p['sexo']} | Contato: {p['contato']} | Situação: PENDENTE")
+        print()
+
+
+#essa função vai desempenhar o papel de calculo, onde iremos mostrar quantas pessoas foram cadastradas, quantas são homens e quantas são mulheres, junto da idade média dos pacientes.
+def estatistica_clinica():
+    print("\n ---- Estatisticas das clinica---- \n")
+    total = len(pacientes + pacientes_pendentes)
+    todos_pacientes = pacientes + pacientes_pendentes
+
+    if total == 0:
+        print("\nNenhum Dado Encontrado.")
+        return
+
+    media_idade = sum(p["idade"] for p in todos_pacientes) / total
+    homens = sum(1 for p in todos_pacientes if p["sexo"] == "M")
+    mulheres = sum(1 for p in todos_pacientes if p["sexo"] == "F")
+    aptos = len(pacientes)
+    pendentes = len(pacientes_pendentes)
+    mais_novo = min(todos_pacientes, key=lambda p: p["idade"])
+    mais_velho = max(todos_pacientes, key=lambda p: p["idade"])
+
+    print(f"Total de pacientes: {total}")
+    print(f"Media das idades dos pacientes: {media_idade:.1f} anos ")
+    print(f"Paciente mais novo: {mais_novo['nome']} - {mais_novo['idade']} anos")
+    print(f"Paciente mais velho: {mais_velho['nome']} - {mais_velho['idade']} anos")
+    print(f"Quantidade de homens na Clinica: {homens}")
+    print(f"Quantidade de Mulheres na Clinica: {mulheres}")
+    print(f"Quantidade de pacientes aptos: {aptos}")
+    print(f"Quantidade de pacientes pendentes: {pendentes}")
+
+def menu():
+    while True:
+        print("""
+=====================================
+        CLINICA VIDA+
+=====================================
+1. Cadastrar paciente
+2. Listar pacientes
+3. Buscar paciente e verificar condições
+4. Estatísticas da clínica
+5. Sair
+""")
+
+        opcao = input("Escolha uma opção: ")
+        if opcao == "1":
+            add_paciente()
+        elif opcao == "2":
+            listar_paciente()
+        elif opcao == "3":
+            buscar_paciente()
+        elif opcao == "4":
+            estatistica_clinica()
+        elif opcao == "5":
+            print("ENCERRANDO....")
+            break
+        else:
+            print("Opção Inválida, Tente novamente. \n")
+
+menu()
